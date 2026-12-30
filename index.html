@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Mileway • Navigation</title>
     <link rel="stylesheet" href="vendor/map.css" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <header>
@@ -75,6 +75,13 @@
                   <i data-i="swap"></i>
                 </button>
               </div>
+              <div id="searchStatus" role="status"></div>
+              <div
+                id="suggestions"
+                role="listbox"
+                aria-label="Address matches"
+                hidden
+              ></div>
               <div id="prefs" hidden>
                 <h3>What do you want to see?</h3>
                 <div id="tags"></div>
@@ -141,6 +148,6 @@
       <button id="reset">Reset theme</button>
     </dialog>
     <script src="vendor/map.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

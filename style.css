@@ -542,3 +542,30 @@ output button {
   color: var(--a);
   border-radius: 8px;
 }
+/* Keep results inside the scrolling panel so the phone keyboard cannot clip the list. */
+#searchStatus:not(:empty) {
+  color: var(--a);
+  font-size: 14px;
+  margin: 10px 0;
+}
+#suggestions {
+  max-height: min(320px, 30dvh);
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+#suggestions [role="option"] {
+  padding: 13px;
+  cursor: pointer;
+  line-height: 1.4;
+  min-height: 46px;
+}
+#suggestions [role="option"] + [role="option"] {
+  border-top: 1px solid var(--edge);
+}
+#suggestions [role="option"]:hover,
+#suggestions [aria-selected="true"] {
+  color: var(--a);
+  background: #22292c;
+}

@@ -178,6 +178,7 @@ function updateAction() {
 }
 /** Cancel tracking and invalidate asynchronous work without dropping selected stops. */
 function reset() {
+  closeSuggestions();
   locationRequest++;
   cancelPick();
   revision++;
@@ -233,12 +234,170 @@ previewRoute().catch(() =>
 );
 from.point = [-122.426, 37.77];
 to.point = [-122.393, 37.795];
-// A typed edit invalidates cached coordinates, even if the old label looked similar.
-for (let f of [from, to])
-  f.oninput = () => {
-    f.point = null;
+// Both inputs share a results list. Only the most recent query may update it.
+const suggestions = $("suggestions");
+let searchTimer,
+  pendingSearch,
+  searchField,
+  activeOption = -1;
+
+/** Stop stale requests so a slower partial query cannot replace newer results. */
+function closeSuggestions() {
+  clearTimeout(searchTimer);
+  pendingSearch?.abort();
+  searchField?.setAttribute("aria-expanded", "false");
+  searchField?.removeAttribute("aria-activedescendant");
+  searchField = null;
+  activeOption = -1;
+  suggestions.hidden = true;
+  suggestions.replaceChildren();
+  $("searchStatus").textContent = "";
+}
+
+/** Keep enough context to distinguish streets with the same name in different cities. */
+function addressLabel(place) {
+  const street = [place.housenumber, place.street].filter(Boolean).join(" ");
+  return [
+    ...new Set(
+      [
+        place.name,
+        street,
+        place.district,
+        place.city,
+        place.county,
+        place.state,
+        place.postcode,
+        place.country,
+      ].filter(Boolean),
+    ),
+  ].join(", ");
+}
+
+/** Store the actual selected geometry. Searching the display label again can return a different place. */
+function selectAddress(field, label, point) {
+  field.value = label;
+  field.point = point;
+  closeSuggestions();
+  field.blur();
+  change();
+  if (field === from && !to.point) to.focus();
+}
+
+/** Search after a short typing pause. Prefer nearby results only when a real starting point is available. */
+async function loadSuggestions(field, query) {
+  const request = new AbortController();
+  pendingSearch = request;
+  const params = new URLSearchParams({ q: query, limit: 8, lang: "en" });
+  if (
+    field === to &&
+    from.point &&
+    from.value !== "Market Street, San Francisco"
+  ) {
+    params.set("lon", from.point[0]);
+    params.set("lat", from.point[1]);
+  }
+  const status = $("searchStatus");
+  status.textContent = "Searching places…";
+  try {
+    const response = await fetch("https://photon.komoot.io/api/?" + params, {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(9000)]),
+    });
+    if (!response.ok) throw Error("Search unavailable");
+    const data = await response.json();
+    if (request.signal.aborted) return;
+    const names = new Set();
+    for (const place of data.features) {
+      const label = addressLabel(place.properties);
+      if (!label || names.has(label)) continue;
+      names.add(label);
+      const option = document.createElement("div");
+      option.id = "address-" + names.size;
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+      option.textContent = label;
+      option.onclick = () =>
+        selectAddress(field, label, place.geometry.coordinates);
+      suggestions.append(option);
+      if (names.size === 5) break;
+    }
+    suggestions.hidden = !names.size;
+    field.setAttribute("aria-expanded", String(names.size > 0));
+    status.textContent = names.size
+      ? "Choose a match"
+      : "No matches. Try adding a city or ZIP code.";
+  } catch {
+    if (!request.signal.aborted)
+      status.textContent = "Address search unavailable. Press Enter to retry.";
+  }
+}
+
+/** Skip one-letter searches and avoid sending a request for every keystroke. */
+function suggest(field, delay = 330) {
+  closeSuggestions();
+  if (field.point) return;
+  searchField = field;
+  const query = field.value.trim();
+  if (query.length < 2) {
+    if (query) $("searchStatus").textContent = "Type at least two characters.";
+    return;
+  }
+  searchTimer = setTimeout(() => loadSuggestions(field, query), delay);
+}
+
+/** Keep keyboard focus in the input while arrow keys move the highlighted choice. */
+function addressKeys(event) {
+  if (event.isComposing) return;
+  const options = suggestions.children;
+  if (event.key === "Escape") return closeSuggestions();
+  if (event.key === "Enter" && !event.target.point) {
+    event.preventDefault();
+    if (options.length) options[Math.max(0, activeOption)].click();
+    else suggest(event.target, 0);
+    return;
+  }
+  if (!options.length || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+  event.preventDefault();
+  options[activeOption]?.setAttribute("aria-selected", "false");
+  const down = event.key === "ArrowDown";
+  activeOption =
+    activeOption < 0
+      ? down
+        ? 0
+        : options.length - 1
+      : (activeOption + (down ? 1 : -1) + options.length) % options.length;
+  const option = options[activeOption];
+  option.setAttribute("aria-selected", "true");
+  event.target.setAttribute("aria-activedescendant", option.id);
+  option.scrollIntoView({ block: "nearest" });
+}
+
+for (const field of [from, to]) {
+  field.autocomplete = "off";
+  field.setAttribute("role", "combobox");
+  field.setAttribute("aria-autocomplete", "list");
+  field.setAttribute("aria-controls", "suggestions");
+  field.setAttribute("aria-expanded", "false");
+  field.onkeydown = addressKeys;
+  field.onfocus = () => suggest(field);
+  // Editing invalidates the previously selected coordinates immediately.
+  field.oninput = () => {
+    field.point = null;
     change();
+    suggest(field);
   };
+}
+// Keep touch selection working even when tapping a result closes the mobile keyboard.
+document.addEventListener("click", (event) => {
+  if (
+    !go.contains(event.target) &&
+    event.target !== searchField &&
+    !suggestions.contains(event.target)
+  )
+    closeSuggestions();
+});
+document.addEventListener("focusin", (event) => {
+  if (event.target !== searchField && event.target !== go) closeSuggestions();
+});
 $("clear").onclick = () => {
   to.value = "";
   to.oninput();
@@ -384,26 +543,22 @@ async function json(url, timeout = 15000) {
   if (!res.ok) throw Error("Service unavailable. Please retry shortly.");
   return res.json();
 }
-/** Reuse GPS or previously resolved coordinates to avoid repeat geocoding on stop edits. */
-async function resolve(f) {
-  if (f.point) return f.point;
-  let data = await json(
-    "https://photon.komoot.io/api/?limit=1&lang=en&q=" +
-      encodeURIComponent(f.value),
-  );
-  let a = data.features[0];
-  if (!a) throw Error("Place not found. Include the city and state.");
-  return a.geometry.coordinates;
-}
 const osrm = "https://router.project-osrm.org/";
 /** Build an ordered driving request. Commit new stops only after OSRM confirms the route. */
 async function plan(stops = via) {
+  // Never route to a guessed address when the user has not picked a match.
+  const unresolved = [from, to].find((field) => !field.point);
+  if (unresolved) {
+    unresolved.focus();
+    suggest(unresolved, 0);
+    return;
+  }
   reset();
   let id = revision;
   go.disabled = true;
   tell("Finding your route…", 0);
   try {
-    let [a, b] = await Promise.all([resolve(from), resolve(to)]);
+    const [a, b] = [from.point, to.point];
     let data = await json(
       osrm +
         "route/v1/driving/" +

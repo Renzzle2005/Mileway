@@ -22,7 +22,7 @@ There is no build step. Keep the vendor directory and license files intact.
   The bundled OSRM example in `sample.json` lets the route appear before a search.
 - MapLibre GL JS renders a modified OpenFreeMap dark style in `dark.json`.
   Street and place data come from OpenStreetMap contributors.
-- Photon receives typed locations and uses the first match. Verify the map
+- Photon receives partial addresses after a typing pause. Select a match to set the route coordinates. Verify the map
   before following directions. OSRM receives route coordinates. Overpass
   receives search areas and interests. Map tiles reveal the visible area.
   Theme images stay in memory. The selected accent and units use local storage.
