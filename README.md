@@ -139,3 +139,16 @@ Mileway is powered by open-source mapping technologies and geographic data contr
 ---
 
 **Mileway — Every mile has something worth discovering.**
+
+## Live Demo
+
+Experience Mileway directly in your browser.
+
+### [Launch Mileway ↗](https://renzzle2005.github.io/Mileway/)
+
+- No installation required
+- Desktop and mobile compatibility
+- Live GPS navigation with location permissions
+- Hosted through GitHub Pages
+
+> Mileway is currently in active development. Features and functionality may change as development progresses.
