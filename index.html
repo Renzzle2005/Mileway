@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mileway • Navigation</title>
+    <link rel="stylesheet" href="vendor/map.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>
+        <svg viewBox="0 0 60 46" fill="currentColor">
+          <path
+            d="M0 40 14 6h12l3 16L45 6h14L45 40H34l8-19-16 16h-5l-3-16-8 19Z"
+          />
+        </svg>
+        MILEWAY
+      </strong>
+      <nav>
+        <button id="quick" class="on">
+          <i data-i="nav"></i>
+          Quick Nav
+        </button>
+        <button id="trip">
+          <i data-i="road"></i>
+          Road Trip
+        </button>
+      </nav>
+      <aside>
+        <span id="clock"></span>
+        <button title="Settings" id="settings"><i data-i="gear"></i></button>
+      </aside>
+    </header>
+    <main>
+      <div id="map"></div>
+      <!-- Both modes share endpoints so switching tabs preserves typed locations. -->
+      <section>
+        <article>
+          <div class="heading">
+            <small id="mode">ROUTE PREVIEW</small>
+            <span class="stripes"></span>
+            <button id="fold" title="Collapse panel">−</button>
+          </div>
+          <div id="body">
+            <form>
+              <div class="fields">
+                <div class="endpoint">
+                  <b></b>
+                  <input
+                    id="from"
+                    aria-label="Starting location"
+                    placeholder="Starting location"
+                    value="Market Street, San Francisco"
+                    required
+                  />
+                  <button type="button" title="Use my location" id="gps">
+                    <i data-i="target"></i>
+                  </button>
+                </div>
+                <div class="endpoint">
+                  <i data-i="pin"></i>
+                  <input
+                    id="to"
+                    placeholder="Where to?"
+                    aria-label="Destination"
+                    value="Ferry Building, San Francisco"
+                    required
+                  />
+                  <button type="button" title="Clear destination" id="clear">
+                    ×
+                  </button>
+                </div>
+                <button type="button" id="swap" title="Swap endpoints">
+                  <i data-i="swap"></i>
+                </button>
+              </div>
+              <div id="prefs" hidden>
+                <h3>What do you want to see?</h3>
+                <div id="tags"></div>
+                <input
+                  id="custom"
+                  placeholder="Other interests, e.g. waterfalls"
+                  aria-label="Other interests"
+                />
+              </div>
+              <div id="stops"></div>
+              <div id="stats"></div>
+              <button class="primary" id="go">Get directions</button>
+            </form>
+            <div id="results"></div>
+          </div>
+        </article>
+        <button id="fuel">
+          <em><i data-i="fuel"></i></em>
+          <span>
+            Find gas ahead
+            <sub>Nearest station along your route</sub>
+          </span>
+          <i data-i="arrow"></i>
+        </button>
+      </section>
+      <footer>
+        <button id="north" title="Face north">
+          <span>▲</span>
+          N
+        </button>
+        <div>
+          <button id="plus" title="Zoom in">+</button>
+          <button id="minus" title="Zoom out">−</button>
+        </div>
+        <button title="Fit route" id="fit"><i data-i="fit"></i></button>
+        <button title="Locate me" id="locate"><i data-i="target"></i></button>
+      </footer>
+      <output hidden></output>
+    </main>
+    <!-- The theme image stays in this browser. Only the chosen accent is saved. -->
+    <dialog>
+      <div class="heading">
+        <small>SETTINGS</small>
+        <button onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <h2>Make it yours</h2>
+      <p>
+        Choose an accent or import a picture to create a palette on this device.
+      </p>
+      <div id="colors"></div>
+      <label class="upload">
+        Import image
+        <input type="file" accept="image/*" id="file" />
+      </label>
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+        id="preview"
+        hidden
+        alt="Theme source"
+      />
+      <div id="palette"></div>
+      <hr />
+      <button id="units">Distance · Miles</button>
+      <button id="reset">Reset theme</button>
+    </dialog>
+    <script src="vendor/map.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
