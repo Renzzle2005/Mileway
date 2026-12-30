@@ -1,40 +1,141 @@
 # Mileway
-Mileway is a browser-based navigation app built with JavaScript, HTML, and CSS, featuring interactive maps, route planning, location detection, and on-demand gas station searches along your route. Designed for future integration into custom automotive infotainment systems.
 
-## Run locally
+**Explore more. Drive smarter.**
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1` in this directory and open
-[localhost](http://127.0.0.1:8000). The map style and preview load over HTTP.
-Opening index.html directly from disk will not work reliably.
+Mileway is a web-based navigation platform designed to make everyday driving and long-distance travel more intuitive, efficient, and personalized. Built with future automotive infotainment integration in mind, Mileway combines traditional navigation with route-aware discovery and customizable interfaces.
 
-## GitHub Pages
+## Vision
 
-Commit the files in this directory and push to main. In the repository’s
-Settings → Pages, choose **Deploy from a branch**, **main**, and **/ (root)**.
-Use the HTTPS address GitHub provides so the browser can request location.
-There is no build step. Keep the vendor directory and license files intact.
+Mileway aims to turn navigation into more than simply getting from one destination to another. Whether commuting to work or traveling across the country, Mileway helps drivers discover what's ahead while minimizing unnecessary distractions and detours.
 
-## How the app works
+## Features
 
-- `index.html` defines the two modes and shared controls. `style.css` handles
-  desktop and mobile layout. Change the default accent in both CSS and app.js.
-- `app.js` handles map rendering, GPS, requests, stop selection and local themes.
-  The bundled OSRM example in `sample.json` lets the route appear before a search.
-- MapLibre GL JS renders a modified OpenFreeMap dark style in `dark.json`.
-  Street and place data come from OpenStreetMap contributors.
-- Photon receives typed locations and uses the first match. Verify the map
-  before following directions. OSRM receives route coordinates. Overpass
-  receives search areas and interests. Map tiles reveal the visible area.
-  Theme images stay in memory. The selected accent and units use local storage.
-- Fuel search considers stations near the next 40 km, excludes those whose
-  closest route vertex is behind the driver, then compares driving distances
-  for up to ten candidates. Divided highways and turnarounds can affect results.
-- Trips over 250 km search six areas along the drive. Shorter trips search
-  a corridor. Results depend on map tags. Confirm fees and hours with the venue.
+### Quick Nav
+- GPS-based location detection
+- Interactive navigation map
+- Driving directions and route visualization
+- Estimated travel time, distance, and arrival time
+- Live location tracking
+- Manual starting-point selection
 
-## Prototype limits
+### Road Trip
+- Custom starting points and destinations
+- Interest-based attraction discovery
+- Multiple intermediate stops
+- National parks and natural landmarks
+- Historical monuments and museums
+- Scenic viewpoints and tourist attractions
+- Custom search interests
+- Admission information and ticket website links where available
 
-The public servers have limited capacity. For production use, arrange hosted
-or self-hosted routing, geocoding and POI services. This prototype has no
-traffic feed, offline maps, lane guidance or automatic rerouting. GPS guidance
-needs a secure context and permission. Test while parked or with a passenger.
+### Find Gas Ahead
+- One-touch gas station discovery
+- Direction-aware station filtering
+- Driving-distance comparisons
+- Fuel stops integrated into existing routes
+
+### Personalization
+- Customizable interface colors
+- Image-based color palette generation
+- Persistent theme preferences
+- Imperial and metric distance units
+- Dark, high-contrast interface
+
+## Technology Stack
+
+| Technology | Purpose |
+|------------|---------|
+| HTML5 | Application structure |
+| CSS3 | Responsive interface and theming |
+| JavaScript | Application logic and navigation |
+| MapLibre GL JS | Interactive map rendering |
+| OpenFreeMap | Vector map tiles |
+| OpenStreetMap | Geographic data |
+| OSRM | Route calculation and distance comparisons |
+| Photon | Address and location geocoding |
+| Overpass API | Attraction and fuel station discovery |
+| Geolocation API | Device location tracking |
+| GitHub Pages | Static web hosting |
+
+## Design Philosophy
+
+Mileway is built around five core principles.
+
+- **Simplicity** — Keep essential navigation controls accessible.
+- **Efficiency** — Minimize unnecessary interactions and network requests.
+- **Discovery** — Make meaningful destinations easier to find along existing routes.
+- **Personalization** — Give drivers control over their visual experience.
+- **Adaptability** — Support desktop, mobile, and future automotive displays.
+
+## Project Structure
+
+    Mileway/
+    ├── index.html       # Main application interface
+    ├── style.css        # Styling and responsive layouts
+    ├── app.js           # Navigation and application logic
+    ├── dark.json        # Custom map styling
+    ├── sample.json      # Demonstration route
+    ├── vendor/          # Third-party libraries and fonts
+    └── README.md        # Project documentation
+
+## Development Roadmap
+
+### Core Navigation
+- [x] Interactive map rendering
+- [x] GPS location detection
+- [x] Route calculation
+- [x] Fuel station discovery
+- [x] Road trip planning
+- [x] Custom interface themes
+- [ ] Automatic route recalculation
+- [ ] Voice-guided navigation
+- [ ] Alternative route selection
+- [ ] Real-time traffic integration
+- [ ] Offline map support
+
+### Advanced Discovery
+- [ ] Fuel price comparisons
+- [ ] EV charging station discovery
+- [ ] Restaurant and rest stop recommendations
+- [ ] Attraction ratings and photographs
+- [ ] Trip budget estimation
+- [ ] Saved trips and favorite destinations
+- [ ] Weather-aware route planning
+
+### Automotive Integration
+- [ ] Infotainment-optimized interface
+- [ ] Vehicle fuel-level integration
+- [ ] Steering wheel control support
+- [ ] Voice assistant integration
+- [ ] Custom automotive operating system integration
+
+## Privacy
+
+Mileway processes imported theme images locally and stores interface preferences on the user's device.
+
+Location coordinates, search queries, and route information may be transmitted to third-party mapping services to provide navigation functionality.
+
+Mileway currently requires no user account.
+
+## Development Status
+
+**Active Development — Early Prototype**
+
+Mileway is currently in its foundational development stage. Core navigation, location tracking, attraction discovery, and personalization features are implemented.
+
+Routing accuracy, service availability, and performance depend on external geographic data providers. The application has not yet been validated for production automotive use.
+
+## Acknowledgments
+
+Mileway is powered by open-source mapping technologies and geographic data contributed by communities worldwide.
+
+- [OpenStreetMap](https://www.openstreetmap.org/)
+- [MapLibre](https://maplibre.org/)
+- [OpenFreeMap](https://openfreemap.org/)
+- [OSRM](https://project-osrm.org/)
+- [Photon](https://github.com/komoot/photon)
+- [Overpass API](https://overpass-api.de/)
+
+---
+
+**Mileway — Every mile has something worth discovering.**
